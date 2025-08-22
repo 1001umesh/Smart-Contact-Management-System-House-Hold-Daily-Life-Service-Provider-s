@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        tbody tr:hover {
+            background-color: #e6ffed;
+            transition: background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+<!-- Navbar -->
+<div th:replace="navbar :: navbar"></div>
+
+<!-- Main Content -->
+<main class="flex-1 p-6">
+
+    <!-- Stylish Admin Panel Header -->
+    <div class="bg-gradient-to-r from-blue-200 to-blue-400 shadow rounded-lg p-4 mb-3 border border-primary">
+        <h2 class="text-3xl font-bold text-white text-center">
+            <i class="bi bi-speedometer2 me-2"></i> Admin Dashboard
+        </h2>
+
+        <p class="text-white text-center mt-2 text-lg font-semibold">
+            Welcome: <span th:text="${session.activeuser.username}">Username</span>
+        </p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-3">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search users by username or email...">
+    </div>
+
+    <!-- User Table -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow bg-white" id="userTable">
+            <thead class="table-secondary text-primary text-center">
+            <tr>
+                <th>UserID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Password</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody class="text-center align-middle">
+            <tr th:each="u, iterStat : ${users}">
+                <td th:text="${iterStat.index + 1}">1</td>
+                <td th:text="${u.username}">JohnDoe</td>
+                <td th:text="${u.email}">john@example.com</td>
+                <td th:text="${u.password}">********</td>
+                <td>
+                    <span class="badge bg-body-secondary text-dark" th:text="${u.role}">ROLE_USER</span>
+                </td>
+                <td>
+                    <a th:href="@{'/admin/user/edit/' + ${u.id}}" class="btn btn-sm btn-warning me-1" title="Edit">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+                    <a th:href="@{'/admin/user/delete/' + ${u.id}}" class="btn btn-sm btn-danger" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            <!-- Fallback -->
+            <tr th:if="${#lists.isEmpty(users)}">
+                <td colspan="6" class="text-center text-muted">No users found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================= -->
+    <!-- Service Provider Management -->
+    <!-- ============================= -->
+    <div class="mt-5">
+
+        <!-- Approved Providers -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Approved Service Providers</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover text-center">
+                    <thead class="table-success">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Service Type</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${approvedContacts}">
+                        <td th:text="${c.id}"></td>
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.serviceType}"></td>
+                        <td th:text="${c.email}"></td>
+                        <td><span class="badge bg-success">Approved</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(approvedContacts)}">
+                        <td colspan="5" class="text-muted">No approved providers.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pending Providers -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> Pending Service Providers</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover text-center">
+                    <thead class="table-warning">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Service Type</th>
+                        <th>Email</th>
+                        <th>Document/Certificate</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${pendingContacts}">
+                        <td th:text="${c.id}"></td>
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.serviceType}"></td>
+                        <td th:text="${c.email}"></td>
+                        <td>
+                            <a th:if="${c.document != null}" th:href="@{${c.document}}" target="_blank"
+                               class="btn btn-sm btn-info">
+                                View Document
+                            </a>
+                            <span th:if="${c.document == null}" class="text-muted">No Document</span>
+                        </td>
+                        <td><span class="badge bg-warning text-dark">Pending</span></td>
+                        <td>
+                            <!-- Approve Form -->
+                            <form th:action="@{/admin/contacts/{id}/approve(id=${c.id})}" method="post" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-success me-1">Approve</button>
+                            </form>
+
+                            <!-- Reject Form -->
+                            <form th:action="@{/admin/contacts/{id}/reject(id=${c.id})}" method="post" style="display:inline">
+                                <input type="hidden" name="reason" value="Provide reason here" />
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pendingContacts)}">
+                        <td colspan="6" class="text-muted">No pending providers.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rejected Providers -->
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-x-circle"></i> Rejected Service Providers</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover text-center">
+                    <thead class="table-danger">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Service Type</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${rejectedContacts}">
+                        <td th:text="${c.id}"></td>
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.serviceType}"></td>
+                        <td th:text="${c.email}"></td>
+                        <td><span class="badge bg-danger">Rejected</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rejectedContacts)}">
+                        <td colspan="5" class="text-muted">No rejected providers.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="footer :: footer"></div>
+
+<!-- Search script -->
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll("#userTable tbody tr");
+
+        rows.forEach(row => {
+            let username = row.cells[1].innerText.toLowerCase();
+            let email = row.cells[2].innerText.toLowerCase();
+            row.style.display = (username.includes(filter) || email.includes(filter)) ? '' : 'none';
+        });
+    });
+</script>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

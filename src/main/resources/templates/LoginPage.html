@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" xmlns:th="http://www.thymeleaf.org">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+<body style="background-color:#d8dff1;">
+<div class="container d-flex align-items-center justify-content-center min-vh-100" >
+    <div class="card shadow-sm p-0" style="max-width: 1500px; width:100%;">
+        <div class="row g-0">
+            <div class="col-md-6">
+                <img th:src="@{'/images/bgimage1.png'}" class="img-fluid h-100 w-100 rounded-start" alt="Login Image" style="object-fit: cover;">
+            </div>
+            <div class="col-md-6 p-5">
+                <h2 class="text-center mb-5">Login</h2>
+                <form th:action="@{/userPage/login}" method="post">
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-semibold">Email address</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter Your Email Address" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter Your Password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Login</button>
+                    <p class="text-center mt-3 mb-0">
+                        <a href="/userPage/signUp" class="text-decoration-none">Don't have Account? Sign Up Here!</a>
+                    </p>
+                    <p class="text-center mt-2 mb-0">
+                        <a th:href="@{/service-provider/register}" class="text-decoration-none">Register as Service Provider</a>
+                    </p>
+                </form>
+                <p style="color:red">[[${message}]]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
